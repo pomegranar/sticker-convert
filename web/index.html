@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f7f8" />
+    <title>Sticker Convert</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>Sticker Convert</h1>
+        <p class="subtitle">iMessage sticker &rarr; WeChat GIF</p>
+      </header>
+
+      <section id="home" class="screen">
+        <label id="dropzone" for="file-input" class="dropzone">
+          <span class="dropzone-icon">🖼️</span>
+          <span class="dropzone-text">Tap, paste, or drag your sticker here</span>
+          <input id="file-input" type="file" accept="image/*" hidden />
+        </label>
+        <p id="error" class="error" hidden></p>
+      </section>
+
+      <section id="loading" class="screen" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Converting&hellip;</p>
+      </section>
+
+      <section id="result" class="screen" hidden>
+        <p class="hint">Long-press the sticker below to save it to your gallery</p>
+        <img id="result-img" class="result-img" alt="Converted WeChat sticker" />
+        <button id="reset-btn" class="btn" type="button">Convert another</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
