@@ -20,6 +20,19 @@
           <span class="dropzone-text">Tap, paste, or drag your sticker here</span>
           <input id="file-input" type="file" accept="image/*" hidden />
         </label>
+        <div class="sticker-field-group">
+          <div
+            id="sticker-field"
+            class="sticker-field"
+            contenteditable="true"
+            role="textbox"
+            aria-label="Tap to open your keyboard, then insert a sticker"
+            data-placeholder="Tap here to open your keyboard"
+          ></div>
+          <p class="field-hint">
+            Then open the emoji &amp; sticker drawer and tap a sticker to insert it
+          </p>
+        </div>
         <p id="error" class="error" hidden></p>
       </section>
 
