@@ -48,6 +48,10 @@ body {
   font-size: 0.95rem;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .screen {
   flex: 1;
   display: flex;
