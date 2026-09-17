@@ -15,6 +15,10 @@ const screens = {
 };
 type ScreenName = keyof typeof screens;
 
+// Twice the server's 300px target, so sharp still gets headroom for a good-quality
+// final resize while the upload stays small on a phone connection.
+const CLIENT_MAX_DIMENSION = 600;
+
 let currentObjectUrl: string | null = null;
 let converting = false;
 
@@ -52,7 +56,7 @@ async function handleFile(file: File) {
   showScreen("loading");
 
   const form = new FormData();
-  form.append("image", file);
+  form.append("image", await downscale(file));
 
   try {
     const res = await fetch("/api/convert", { method: "POST", body: form });
@@ -75,6 +79,47 @@ async function handleFile(file: File) {
     );
   } finally {
     converting = false;
+  }
+}
+
+/**
+ * Shrinks oversized images in the browser so a 12MP camera-roll photo doesn't become
+ * a 12MP upload. Purely an optimization: any failure falls back to the original file,
+ * and the server still enforces its own limits for clients that skip this entirely.
+ */
+async function downscale(file: File): Promise<File> {
+  try {
+    // "from-image" bakes in EXIF orientation, which re-encoding would otherwise drop.
+    const bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    });
+    const longestEdge = Math.max(bitmap.width, bitmap.height);
+    if (longestEdge <= CLIENT_MAX_DIMENSION) {
+      bitmap.close();
+      return file;
+    }
+
+    const scale = CLIENT_MAX_DIMENSION / longestEdge;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+
+    // PNG, never JPEG: a sticker's transparency has to survive the round trip.
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    return blob ? new File([blob], "sticker.png", { type: "image/png" }) : file;
+  } catch {
+    return file;
   }
 }
 
