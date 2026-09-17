@@ -27,7 +27,24 @@ npm run dev:web      # vite on :5173, proxies /api to :3000
 
 ```
 docker build -t sticker-convert .
-docker run -d --restart unless-stopped -p 3000:3000 --name sticker-convert sticker-convert
+docker run -d --restart unless-stopped \
+  -p 3001:3000 \
+  --memory 512m --memory-swap 512m \
+  --pids-limit 256 \
+  --name sticker-convert sticker-convert
 ```
 
-Then point a `cloudflared` tunnel at `http://localhost:3000` on the VM.
+Then point a `cloudflared` tunnel at `http://localhost:3001` on the VM.
+
+### Resource limits
+
+Image decoding is the one place a hostile upload can spend unbounded memory, so the
+container is capped rather than trusted:
+
+- `--memory 512m` with a matching `--memory-swap` (equal values disable swap, so the
+  limit is real and the kernel OOM-kills the container instead of thrashing the host).
+  Comfortably above the ~150MB the conversion pipeline peaks at.
+- `--pids-limit 256` bounds fork-bomb style abuse via the ImageMagick subprocess.
+
+If a conversion ever gets OOM-killed the container restarts on its own; check with
+`docker inspect sticker-convert --format '{{.State.OOMKilled}}'`.
