@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg: #f7f7f8;
   --surface: #ffffff;
   --border: #e2e2e6;
@@ -10,8 +10,27 @@
   --accent-text: #ffffff;
   --accent-wash: #fdf2f9;
   --error: #d70015;
+  --checker: #eeeeee;
   font-family:
     "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Follows the OS setting. No toggle by design: the only correct answer is the one
+   the user already chose system-wide. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121216;
+    --surface: #1c1c21;
+    --border: #35353d;
+    --text: #f3f3f5;
+    --text-muted: #a3a3ad;
+    /* Lifted off the light-mode magenta so it stays legible on a dark ground while
+       keeping white button text at 4.9:1. */
+    --brand: #c53a92;
+    --accent-wash: #2b1322;
+    --error: #ff6b6b;
+    --checker: #2a2a31;
+  }
 }
 
 * {
@@ -122,9 +141,10 @@ body {
 .result-img {
   max-width: min(260px, 70vw);
   max-height: 260px;
-  background-image: linear-gradient(45deg, #eee 25%, transparent 25%),
-    linear-gradient(-45deg, #eee 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #eee 75%),
-    linear-gradient(-45deg, transparent 75%, #eee 75%);
+  background-image: linear-gradient(45deg, var(--checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   border-radius: 12px;
