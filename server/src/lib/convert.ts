@@ -3,7 +3,9 @@ import sharp from "sharp";
 
 const MAX_DIMENSION = 300;
 const TARGET_MAX_BYTES = 512 * 1024; // WeChat sticker size ceiling
-const COLOR_STEPS = [256, 128, 64, 32];
+// One palette slot is reserved for the transparent index, so 255 is the real ceiling.
+const COLOR_STEPS = [255, 128, 64, 32];
+const ALPHA_THRESHOLD_PERCENT = 50;
 
 export class ConversionError extends Error {
   constructor(
@@ -51,10 +53,22 @@ function runImageMagick(png: Buffer, colors: number): Promise<Buffer> {
         "png:-",
         "-background",
         "none",
+        // GIF alpha is 1-bit, so snap partial alpha to fully on/off. Without this
+        // ImageMagick makes every antialiased/shadow pixel opaque, which rings the
+        // sticker in a black halo.
+        "-alpha",
+        "set",
+        "-channel",
+        "A",
+        "-threshold",
+        `${ALPHA_THRESHOLD_PERCENT}%`,
+        "+channel",
+        // Neutralize the color of now-transparent pixels so they don't spend palette
+        // slots or bleed into neighbours during quantization.
         "-alpha",
         "background",
-        "-alpha",
-        "Copy",
+        "-dither",
+        "None",
         "-colors",
         String(colors),
         "gif:-",
