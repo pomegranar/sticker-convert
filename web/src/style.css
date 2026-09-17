@@ -8,8 +8,9 @@
   --accent: #34c759;
   --accent-text: #ffffff;
   --error: #d70015;
+  --brand: #a31c71;
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -79,7 +80,9 @@ body {
 }
 
 .dropzone-icon {
-  font-size: 2.5rem;
+  width: 44px;
+  height: 44px;
+  color: var(--brand);
 }
 
 .dropzone-text {
