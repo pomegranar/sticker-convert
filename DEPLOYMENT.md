@@ -1,4 +1,6 @@
-# Public deployment plan
+# Legacy public deployment plan
+
+This plan applies to the old server-based version. For the browser-only app, see the [static deployment instructions](README.md#deploy-to-vercel).
 
 Plan for exposing sticker-convert to the public internet via a Cloudflare Tunnel with
 Turnstile in front. Nothing in this document is implemented yet. The app currently runs

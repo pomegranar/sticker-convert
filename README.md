@@ -4,55 +4,34 @@
 
 # sticker-convert
 
-Converts iMessage stickers (transparent PNG) into WeChat-ready stickers (small transparent GIF). Drop or paste an image, get a GIF you can long-press to save.
+Converts iMessage stickers (transparent PNG) into WeChat-ready stickers (small transparent GIF). Drop or paste an image, get a GIF you can long-press to save. Conversion happens entirely in your browser: no image uploads, API, or database.
 
 <p align="center">
   <img src="docs/images/mobile.png" alt="Sticker Convert upload screen in a mobile browser" width="320" />
 </p>
 
-## Stack
-
-- `web/` — Vite + TypeScript, no framework, mobile-first single page.
-- `server/` — Fastify + TypeScript API. Conversion pipeline: `sharp` resizes/normalizes the upload to a transparent PNG, then ImageMagick (`convert`) encodes it to a transparent GIF, shrinking the color palette until it's under ~512KB.
-- No database, no auth, fully stateless — everything happens in memory per-request.
-
-## API
-
-- `POST /api/convert` — multipart upload, field name `image`. Returns `image/gif`.
-- `GET /api/health` — health check.
-
-Per-IP rate limiting (30 req/min) and a CPU-bound concurrency cap keep the single container stable under ~100 concurrent users.
+The Vite + TypeScript frontend uses Canvas to resize images to fit within 300×300 pixels. `gifenc` creates a single-frame GIF with transparency and a 512 KiB size limit.
 
 ## Local development
 
-```
-npm install
-npm run dev:server   # fastify on :3000
-npm run dev:web      # vite on :5173, proxies /api to :3000
-```
-
-## Build & run in Docker
-
-```
-docker build -t sticker-convert .
-docker run -d --restart unless-stopped \
-  -p 3001:3000 \
-  --memory 512m --memory-swap 512m \
-  --pids-limit 256 \
-  --name sticker-convert sticker-convert
+```sh
+npm ci --workspace web
+npm run dev:web
 ```
 
-Then point a `cloudflared` tunnel at `http://localhost:3001` on the VM.
+## Deploy to Vercel
 
-### Resource limits
+Import the repo, select this branch, and leave the project root at the repository root. `vercel.json` configures the build and publishes `web/dist` as a static site. No environment variables or serverless functions are needed.
 
-Image decoding is the one place a hostile upload can spend unbounded memory, so the
-container is capped rather than trusted:
+## Run in Podman
 
-- `--memory 512m` with a matching `--memory-swap` (equal values disable swap, so the
-  limit is real and the kernel OOM-kills the container instead of thrashing the host).
-  Comfortably above the ~150MB the conversion pipeline peaks at.
-- `--pids-limit 256` bounds fork-bomb style abuse via the ImageMagick subprocess.
+```sh
+podman build --format docker -t sticker-convert-static .
+podman run -d --restart unless-stopped \
+  -p 127.0.0.1:3001:8080 \
+  --name sticker-convert sticker-convert-static
+```
 
-If a conversion ever gets OOM-killed the container restarts on its own; check with
-`docker inspect sticker-convert --format '{{.State.OOMKilled}}'`.
+Open <http://localhost:3001>. To serve it on a LAN, replace `127.0.0.1` with the host's LAN IP and allow port 3001 for the intended clients in the firewall.
+
+The original Fastify/ImageMagick backend in `server/` is not part of these builds.
