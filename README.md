@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="Sticker Convert logo" width="112" />
+</p>
+
 # sticker-convert
 
 Converts iMessage stickers (transparent PNG) into WeChat-ready stickers (small transparent GIF). Drop or paste an image, get a GIF you can long-press to save.
+
+<p align="center">
+  <img src="docs/images/mobile.png" alt="Sticker Convert upload screen in a mobile browser" width="320" />
+</p>
 
 ## Stack
 
