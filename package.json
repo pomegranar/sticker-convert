@@ -2,7 +2,6 @@
   "name": "sticker-convert",
   "private": true,
   "workspaces": [
-    "server",
     "web"
   ],
   "scripts": {
